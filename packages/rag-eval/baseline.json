@@ -1,0 +1,13 @@
+{
+  "version": "v2",
+  "model": "groq/openai/gpt-oss-20b",
+  "date": "2026-12-12",
+  "suites": {
+    "retrieval": 0.95,
+    "correctness": 0.95,
+    "faithfulness": 0.95,
+    "citations": 1,
+    "refusal": 1,
+    "injection": 1
+  }
+}

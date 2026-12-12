@@ -1,0 +1,61 @@
+name: RAG eval
+
+# Evaluates HelpBot (packages/rag-eval) and enforces the quality gate on the shipped version.
+on:
+  pull_request:
+    paths:
+      - 'packages/rag-eval/**'
+      - 'packages/core/**'
+      - '.github/workflows/rag-eval.yml'
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: HelpBot quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LLM_PROVIDER: groq
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Free and deterministic (no model calls): runs on every trigger.
+      - name: Retrieval (no LLM)
+        run: npm run rag:eval -- --suites retrieval
+
+      - name: Check the Groq key is configured
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::Add a GROQ_API_KEY repository secret to run the RAG evaluation."
+            exit 1
+          fi
+
+      # PRs: security + refusal (~24 bot calls, no judge) to fit the free tier's daily budget.
+      # Weekly / manual: everything, including the faithfulness judge.
+      - name: Evaluate the shipped HelpBot (gated)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npm run rag:eval -- --suites injection,refusal
+          else
+            npm run rag:eval
+          fi
+
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: rag-eval-results
+          path: |
+            packages/rag-eval/results/
+            packages/rag-eval/RESULTS.md
+          retention-days: 30
