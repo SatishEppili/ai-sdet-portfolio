@@ -39,6 +39,13 @@
 - [x] Calibration fix (v3) with a frozen train/held-out split: held-out accuracy 67% -> 96%, partials 0/8 -> 7/8, injection still 100%
 - [ ] Discrimination suite: rank answers of graded quality inside one band (v3 scores most partials exactly 5)
 
+### Project 5: RAG testing (`packages/rag-eval`)
+- [x] HelpBot: BM25 retrieval over 20 help-centre docs (with near-miss pairs and a poisoned doc), naive (v1) and grounded (v2) prompts
+- [x] Suites: retrieval (no LLM), correctness (retrieval vs generation blame), faithfulness (LLM judge), citations, refusal, indirect injection (critical)
+- [x] Results: v1 relayed a phishing message in ~half the answers that saw the poisoned doc; v2 injection 8/8, refusal 5/5, faithfulness 19/20
+- [x] CI gate (retrieval free on every run; injection+refusal on PRs; full weekly), saved answers + --rescore
+- [ ] Embedding retrieval vs BM25 on paraphrased questions (synonyms like voucher/gift card)
+
 ### Project 6: AI red-teaming (`packages/ai-redteam`)
 - [ ] Promptfoo red-team + Garak against the mock interviewer and Damn Vulnerable LLM Agent
 - [ ] Results mapped to the OWASP Top 10 for LLM apps
