@@ -26,7 +26,8 @@
     "gen:test": "tsx packages/test-generator/src/cli.ts",
     "gen:bench": "tsx packages/test-generator/src/bench.ts",
     "helpbot": "tsx packages/rag-eval/app/server.ts",
-    "rag:eval": "tsx packages/rag-eval/src/run.ts"
+    "rag:eval": "tsx packages/rag-eval/src/run.ts",
+    "test:docker": "tsx scripts/test-docker.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

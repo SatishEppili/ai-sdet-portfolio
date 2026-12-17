@@ -43,7 +43,9 @@ scripts/              utilities (llm-ping)
 npm install
 npx playwright install chromium
 cp .env.example .env          # pick an LLM provider
-npm test                      # UI suite
+npm test                      # UI + API suite against the public demo site
+npm run toolshop:up           # (Docker) start + seed a local Toolshop: UI :4200, API :8091
+npm run test:docker           # (Docker) same suite against the local Toolshop, like CI
 npm run llm:ping              # verify the LLM provider works
 npm run lab:up                # start the Docker test lab (optional)
 ```

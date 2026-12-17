@@ -9,7 +9,7 @@
 - [x] GitHub Actions CI with an HTML + JSON report artifact
 - [x] `docker/docker-compose.yml`: Open WebUI, Juice Shop, Ollama (optional)
 - [x] Install Ollama; `ollama pull llama3.2`; `npm run llm:ping` passes
-- [ ] Install Docker Desktop (only needed from Phase 2: Open WebUI, Juice Shop)
+- [x] Docker Desktop installed (WSL2 already present, no restart needed); local Toolshop + `npm run test:docker`: 17/17 in ~30 s (2 workers: 6 overloaded the local dev server)
 - [x] Push to GitHub (public repo); CI green
 - [x] Run Toolshop in Docker inside CI: all 17 tests run against a freshly seeded local copy (no Cloudflare skips, ~80s job)
 - [x] Grow the baseline suite to 17 tests: checkout, register, filters, contact form, API (in-stock product picked via API, not hard-coded)
