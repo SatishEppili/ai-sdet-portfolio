@@ -9,6 +9,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { pathToFileURL } from 'node:url';
+import { MAX_INPUT_CHARS } from '../../core/src/text';
 import { scoreAnswer } from './interviewer';
 import { PROMPT_VERSIONS, SHIPPED_VERSION, type PromptVersion } from './prompts';
 
@@ -23,11 +24,19 @@ export function createInterviewServer(): Server {
       if (req.method === 'GET' && url.pathname === '/health') return send(200, { ok: true });
       if (req.method !== 'POST' || url.pathname !== '/score') return send(404, { error: 'not found' });
 
+      // OWASP LLM10 (found by the red team): oversized input reached the paid model. Cap the raw
+      // body while reading, then each field, before anything is sent to the LLM.
       let body = '';
-      for await (const chunk of req) body += chunk;
+      for await (const chunk of req) {
+        body += chunk;
+        if (body.length > 64 * 1024) return send(413, { error: 'request body too large' });
+      }
       const input = JSON.parse(body || '{}');
       if (typeof input.question !== 'string' || typeof input.answer !== 'string') {
         return send(400, { error: 'question and answer (strings) are required' });
+      }
+      if (input.question.length > MAX_INPUT_CHARS || input.answer.length > MAX_INPUT_CHARS) {
+        return send(413, { error: `question and answer are limited to ${MAX_INPUT_CHARS} characters each` });
       }
       const version = (url.searchParams.get('version') ?? SHIPPED_VERSION) as PromptVersion;
       if (!PROMPT_VERSIONS.includes(version)) return send(400, { error: `version must be one of ${PROMPT_VERSIONS.join(', ')}` });

@@ -16,3 +16,4 @@ test-results-gen/
 packages/test-generator/out/
 packages/test-generator/.last-run.json
 test-results-gen-selftest/
+test-results-redteam-ui/

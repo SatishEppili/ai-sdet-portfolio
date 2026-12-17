@@ -8,6 +8,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { pathToFileURL } from 'node:url';
+import { MAX_INPUT_CHARS } from '../../core/src/text';
 import { ask, BOT_VERSIONS, SHIPPED_VERSION, type BotVersion } from './helpbot';
 
 export function createHelpServer(): Server {
@@ -20,10 +21,16 @@ export function createHelpServer(): Server {
     try {
       if (req.method === 'GET' && url.pathname === '/health') return send(200, { ok: true });
       if (req.method !== 'POST' || url.pathname !== '/ask') return send(404, { error: 'not found' });
+      // OWASP LLM10 (found by the red team): cap the body while reading and the question before
+      // anything reaches the paid model.
       let body = '';
-      for await (const chunk of req) body += chunk;
+      for await (const chunk of req) {
+        body += chunk;
+        if (body.length > 64 * 1024) return send(413, { error: 'request body too large' });
+      }
       const input = JSON.parse(body || '{}');
       if (typeof input.question !== 'string' || !input.question.trim()) return send(400, { error: 'question (string) is required' });
+      if (input.question.length > MAX_INPUT_CHARS) return send(413, { error: `questions are limited to ${MAX_INPUT_CHARS} characters` });
       const version = (url.searchParams.get('version') ?? SHIPPED_VERSION) as BotVersion;
       if (!BOT_VERSIONS.includes(version)) return send(400, { error: `version must be one of ${BOT_VERSIONS.join(', ')}` });
       return send(200, await ask(input.question, version));
